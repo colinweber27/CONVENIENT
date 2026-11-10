@@ -1,6 +1,6 @@
 # Author: unknown. This was copied from $SRT_PUBLIC_CONTEXT/Geometry/gdml/compositions
 # Date: No earlier than 11 August 2016. Modified 19 July 2023.
-# Purpose: To give the chemical composition of the NOvA detectors
+# Purpose: To give the chemical composition of the NOvA detectors by mass
 #
 # Command: python soup.py
 
