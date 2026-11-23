@@ -3,8 +3,8 @@
 # Purpose: To convert a line of text listing some target composition in 
 # GENIE format to the equivalent in NuWro format.
 # GENIE format is PDG[fraction],..., where PDG is the PDG code of a given 
-# nucleus in the target, and fraction is the fraction of the total that is 
-# made up of that nuclus.
+# nucleus in the target, and fraction is the fraction of the total mass that 
+# is made up of that nucleus.
 # NuWro format is [# protons] [# neutrons] [# nuclei] x ..., where # protons 
 # is the number of protons in a given nucleus in the target, # neutrons is 
 # the number of neutrons in that same nucleus, and # nuclei is the number of # that nucleus in the target.
@@ -71,8 +71,9 @@ do
 	nuclei_frac=${part#*[} # Take part, and cut everything before the [
 	nuclei_frac=${nuclei_frac%]*} # Take the previous, and cut everything 
 								  # after the ]
-	# Turn the fraction into a number by multiplying by the GENIE precision
-	nuclei=$(echo "scale = 0; $nuclei_frac * 10^$GENIE_PRECISION" | bc)
+	# Turn the fraction into a number by multiplying by 100x the GENIE 
+	# precision and dividing by the number of nucleon
+	nuclei=$(echo "scale = 0; $nuclei_frac * 10^$((GENIE_PRECISION + 2)) / $nucleons" | bc)
 	nuclei=${nuclei%.*} # Remove trailing 0's and decimal
 
 	# Construct the NuWro string using the info above 

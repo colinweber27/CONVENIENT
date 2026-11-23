@@ -119,7 +119,7 @@
 			precision=$((${#nuclei_frac} - 2))
 			# Turn the fraction into a number by mulptiplying by the 
 			# precision
-			nuclei=$(echo "scale = 0; $nuclei_frac * 10^$precision" | bc)
+			nuclei=$(echo "scale = 0; $nuclei_frac * 10^$((precision + 2)) / $nucleons" | bc)
 			nuclei=${nuclei%.*} # Remove trailing 0's and decimal
 			if [ $nuclei -eq 0 ];
 			then
