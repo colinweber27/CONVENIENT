@@ -34,6 +34,10 @@
 // Includes
 // ROOT includes
 #include "TCanvas.h"
+#include "TClass.h"
+#include "TInterpreter.h"
+#include "TSystem.h"
+#include "TVirtualCollectionProxy.h"
 #include "TTree.h"
 #include "TFile.h" 
 #include "TH1.h"
@@ -168,6 +172,23 @@ void make_convenient_from_gibuu(
 	TString infile="", TString fluxfile="", TString pdg_str='0', 
 	TString CC_NC="CC", TString target_Z_str='0', TString target_A_str='0', 
 	TString outfile="", TString target_fraction_str="1.0") {
+
+	// ROOT needs a compiled collection proxy to write the final-state momenta.
+	const char* momentum_type = "vector<vector<float> >";
+	auto has_momentum_proxy = [momentum_type]() {
+		auto* type = TClass::GetClass(momentum_type);
+		auto* proxy = type ? type->GetCollectionProxy() : nullptr;
+		return proxy && !(proxy->GetProperties() & TVirtualCollectionProxy::kIsEmulated);
+	};
+	if (!has_momentum_proxy()) {
+		gInterpreter->GenerateDictionary(momentum_type, "vector");
+		if (!has_momentum_proxy()) {
+			std::cerr << "GiBUU conversion failed: ROOT could not load the dictionary for "
+			          << momentum_type << ". No output file was created.\n";
+			gSystem->Exit(1);
+			return;
+		}
+	}
 
 	// Parse input arguments
 	int pdg = pdg_str.Atoi();
@@ -358,19 +379,32 @@ void make_convenient_from_gibuu(
   	std::vector<std::vector<float>> fs_nus;
 	std::vector<std::vector<float>> fs_others;
 
- 	tree->Branch("FS_Protons",     	&fs_protons);
-	tree->Branch("FS_Antiprotons", 	&fs_antiprotons);
-  	tree->Branch("FS_Neutrons",    	&fs_neutrons);
-	tree->Branch("FS_Antineutrons", &fs_antineutrons);
-  	tree->Branch("FS_Gammas",      	&fs_gammas);
-  	tree->Branch("FS_Pi0s",        	&fs_pi0s);
-  	tree->Branch("FS_PiPs",        	&fs_pips);
-  	tree->Branch("FS_PiMs",        	&fs_pims);
-  	tree->Branch("FS_Muons",       	&fs_muons);
-  	tree->Branch("FS_Electrons",   	&fs_electrons);
-  	tree->Branch("FS_Taus",        	&fs_taus);
-  	tree->Branch("FS_Nus",         	&fs_nus);
-	tree->Branch("FS_Others",      	&fs_others);
+	const struct {
+		const char* name;
+		std::vector<std::vector<float>>* momenta;
+	} fs_branches[] = {
+		{"FS_Protons", &fs_protons},
+		{"FS_Antiprotons", &fs_antiprotons},
+		{"FS_Neutrons", &fs_neutrons},
+		{"FS_Antineutrons", &fs_antineutrons},
+		{"FS_Gammas", &fs_gammas},
+		{"FS_Pi0s", &fs_pi0s},
+		{"FS_PiPs", &fs_pips},
+		{"FS_PiMs", &fs_pims},
+		{"FS_Muons", &fs_muons},
+		{"FS_Electrons", &fs_electrons},
+		{"FS_Taus", &fs_taus},
+		{"FS_Nus", &fs_nus},
+		{"FS_Others", &fs_others},
+	};
+	for (const auto& branch : fs_branches) {
+		if (!tree->Branch(branch.name, branch.momenta)) {
+			std::cerr << "GiBUU conversion failed: could not create branch "
+			          << branch.name << " in " << outfile << '\n';
+			gSystem->Exit(1);
+			return;
+		}
+	}
 
   	// Initialise integers to count the numbers of particles in each event, 
   	// for speed

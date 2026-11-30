@@ -251,10 +251,14 @@ do
 			;;
 
 		GiBUU)
-			cd GiBUU
+			cd GiBUU || return 1
 			source conveniently_run_gibuu.sh \
 				--config $config --flux_file $flux_file \
-				--flux_histo $flux_histo --seed $seed --target $Target
+				--flux_histo $flux_histo --seed $seed --target $Target || {
+				gibuu_status=$?
+				cd ../
+				return "$gibuu_status"
+			}
 			cd ../	
 	
 			# Write the accompanying text file describing the inputs of the 
