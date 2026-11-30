@@ -113,7 +113,7 @@ then
 	protons=$((10#$protons))
 	nucleons=${nucleus:6:3}
 	nucleons=$((10#$nucleons))				
-	root -q "make_convenient_from_gibuu.C(\"${raw_gibuu_file}\", \"${gibuu_dat_flux_file}\", \"${NEUTRINO_PDG}\", \"${GIBUU_CC_NC}\", \"${protons}\", \"${nucleons}\", \"${filename_convenient}\", \"1\")"
+	root -l -b -q "./make_convenient_from_gibuu.C(\"${raw_gibuu_file}\", \"${gibuu_dat_flux_file}\", \"${NEUTRINO_PDG}\", \"${GIBUU_CC_NC}\", \"${protons}\", \"${nucleons}\", \"${filename_convenient}\", \"1\")" || return $?
 else
 	# First create a dictionary where the keys are the elements 
 	# in the mixture, and the values are the fractional 
@@ -165,18 +165,18 @@ else
 		convenient_elemental_output=${raw_gibuu_file/raw/convenient_output}
 		convenient_elemental_output=${convenient_elemental_output/dat/root}
 		convenient_elemental_output=GiBUU:$convenient_elemental_output
-		root -q "make_convenient_from_gibuu.C(\"${raw_gibuu_file}\", \"${gibuu_dat_flux_file}\", \"${NEUTRINO_PDG}\", \"${GIBUU_CC_NC}\", \"${protons}\", \"${nucleons}\", \"${convenient_elemental_output}\", \"1\")"
+		root -l -b -q "./make_convenient_from_gibuu.C(\"${raw_gibuu_file}\", \"${gibuu_dat_flux_file}\", \"${NEUTRINO_PDG}\", \"${GIBUU_CC_NC}\", \"${protons}\", \"${nucleons}\", \"${convenient_elemental_output}\", \"1\")" || return $?
 		unweighted_convenient_outputs+="$convenient_elemental_output"
 		unweighted_convenient_outputs+=$'\n'
 		# Construct the output name for the weighted Convenient 
 		# file, and run Convenient w/ the appropriate weight
 		convenient_weighted_output=${convenient_elemental_output/.$element_from_filename./.$element_from_filename.$weight.}
 
-		root -q "make_convenient_from_gibuu.C(\"${raw_gibuu_file}\", \"${gibuu_dat_flux_file}\", \"${NEUTRINO_PDG}\", \"${GIBUU_CC_NC}\", \"${protons}\", \"${nucleons}\", \"${convenient_weighted_output}\", \"${weight}\")"
+		root -l -b -q "./make_convenient_from_gibuu.C(\"${raw_gibuu_file}\", \"${gibuu_dat_flux_file}\", \"${NEUTRINO_PDG}\", \"${GIBUU_CC_NC}\", \"${protons}\", \"${nucleons}\", \"${convenient_weighted_output}\", \"${weight}\")" || return $?
 		weighted_convenient_outputs+="$convenient_weighted_output "
 	done <<< $(ls $filename_raw.*)
 	# Combine all the weighted files into one file
-	root -q "${CONVENIENT_NUISANCE_DIR}/make_convenient_from_convenient.C(\"${weighted_convenient_outputs}\", \"${filename_convenient}\")"
+	root -l -b -q "${CONVENIENT_NUISANCE_DIR}/make_convenient_from_convenient.C(\"${weighted_convenient_outputs}\", \"${filename_convenient}\")" || return $?
 fi
 
 # Move the output files to the folders matching the program that 
