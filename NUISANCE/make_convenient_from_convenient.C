@@ -12,6 +12,8 @@
 // 		single file.
 // 	outname : str, defaults to "convenient_output.root"
 // 		The name of the output file. Must end in ".root"
+// 	load_gibuu_dictionary : bool, defaults to false
+// 		Load the final-state momentum dictionary before merging GiBUU trees.
 
 // Outputs
 // 	new_file : TFile*
@@ -25,12 +27,20 @@
 #include "TList.h"
 #include "TH1.h"
 
+#include "../GiBUU/FinalStateMomentumDictionary.h"
+
 // C++ includes
 #include <iostream>
 #include <sstream>
 
 
-void make_convenient_from_convenient(TString input="", TString outname="convenient_output.root") {
+void make_convenient_from_convenient(TString input="", TString outname="convenient_output.root",
+                                     bool load_gibuu_dictionary=false) {
+	if (load_gibuu_dictionary && !load_gibuu_momentum_dictionary()) {
+		gSystem->Exit(1);
+		return;
+	}
+
 	/* Takes a list of Convenient outputs and merges them together.*/
 	// Parse the input into a vector of file names
 	std::string input_string(input.Data());

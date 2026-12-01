@@ -34,10 +34,7 @@
 // Includes
 // ROOT includes
 #include "TCanvas.h"
-#include "TClass.h"
-#include "TInterpreter.h"
 #include "TSystem.h"
-#include "TVirtualCollectionProxy.h"
 #include "TTree.h"
 #include "TFile.h" 
 #include "TH1.h"
@@ -45,6 +42,8 @@
 #include "TTreeReader.h"
 #include "TTreeReaderValue.h"
 #include "TTreeReaderArray.h"
+
+#include "FinalStateMomentumDictionary.h"
 
 // C++ includes
 #include <fstream>
@@ -173,21 +172,9 @@ void make_convenient_from_gibuu(
 	TString CC_NC="CC", TString target_Z_str='0', TString target_A_str='0', 
 	TString outfile="", TString target_fraction_str="1.0") {
 
-	// ROOT needs a compiled collection proxy to write the final-state momenta.
-	const char* momentum_type = "vector<vector<float> >";
-	auto has_momentum_proxy = [momentum_type]() {
-		auto* type = TClass::GetClass(momentum_type);
-		auto* proxy = type ? type->GetCollectionProxy() : nullptr;
-		return proxy && !(proxy->GetProperties() & TVirtualCollectionProxy::kIsEmulated);
-	};
-	if (!has_momentum_proxy()) {
-		gInterpreter->GenerateDictionary(momentum_type, "vector");
-		if (!has_momentum_proxy()) {
-			std::cerr << "GiBUU conversion failed: ROOT could not load the dictionary for "
-			          << momentum_type << ". No output file was created.\n";
-			gSystem->Exit(1);
-			return;
-		}
+	if (!load_gibuu_momentum_dictionary()) {
+		gSystem->Exit(1);
+		return;
 	}
 
 	// Parse input arguments
